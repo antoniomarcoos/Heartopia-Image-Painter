@@ -958,7 +958,7 @@ def _verify_and_repair_color_group(
     )
 
 
-def paint_grid(
+def _legacy_paint_grid(
     cfg: AppConfig,
     canvas_rect: Tuple[int, int, int, int],
     grid_w: int,
@@ -2023,3 +2023,28 @@ def _paint_grid_by_color(
 
     if in_shades_panel:
         _tap(cfg.back_button_pos, options)
+
+
+# HEARTOPIA_RELIABILITY_PATCH_V1
+def paint_grid(
+    cfg: AppConfig,
+    canvas_rect: Tuple[int, int, int, int],
+    grid_w: int,
+    grid_h: int,
+    get_pixel: Callable[[int, int], RGB],
+    options: Optional[PainterOptions] = None,
+    paint_mode: str = "row",
+    skip: Optional[Callable[[int, int], bool]] = None,
+    allow_bucket_fill: bool = True,
+    allow_region_bucket_fill: bool = True,
+    resume_base_bucket_key: Optional[Tuple[str, Point]] = None,
+    resume_base_bucket_rgb: Optional[RGB] = None,
+    bucket_base_cb: Optional[Callable[[str, int, int, int, int, int], None]] = None,
+    progress_cb: Optional[Callable[[int, int], None]] = None,
+    should_stop: Optional[Callable[[], bool]] = None,
+    status_cb: Optional[Callable[[str], None]] = None,
+    verify_cb: Optional[Callable[[Optional[Tuple[int, int]]], None]] = None,
+) -> None:
+    from . import paint as engine
+    from .reliable_paint import paint_reliably
+    return paint_reliably(engine, cfg=cfg, canvas_rect=canvas_rect, grid_w=grid_w, grid_h=grid_h, get_pixel=get_pixel, options=options, paint_mode=paint_mode, skip=skip, progress_cb=progress_cb, should_stop=should_stop, status_cb=status_cb, verify_cb=verify_cb)
